@@ -1,0 +1,20 @@
+#note{margin:32px auto 12px;text-align:left;background:linear-gradient(145deg,#242040f7,#15132ded);border:1px solid #ffbb9570;border-radius:24px;padding:0 clamp(17px,2.6vw,34px) 24px;box-shadow:0 20px 50px #08061842;font:16px/1.55 "Segoe UI",Arial,sans-serif;color:#fff2e1}
+.seal{display:grid;place-items:center;border-radius:50%;margin:-24px auto 8px;width:68px;height:58px;background:#251e3b;color:#ffce99;transform:rotate(-8deg)}
+#noteHeading{font:italic 400 clamp(27px,2.6vw,42px)/1.15 Georgia,serif;text-align:center;text-wrap:balance;margin:0 0 14px}
+#notice,#problem,#outcome{font-size:15px;text-wrap:pretty}
+#notice{color:#efdfdf}
+#notice strong{color:#ffda9e}
+.noteLine{margin:18px 0 7px;display:flex;justify-content:space-between;align-items:center}
+#note label{display:block;background:none;color:inherit;border:0;padding:0;font-weight:600;cursor:text}
+#amount{font-variant-numeric:tabular-nums;font-size:14px;color:#ffe0cf}
+#draft{display:block;resize:vertical;min-height:120px;max-height:55vh;width:100%;border:1px solid #aa8490;border-radius:12px;background:#100f26;color:#fff6e7;font:18px/1.55 Georgia,serif;padding:12px 14px;caret-color:#ffca99}
+#draft[aria-invalid=true]{border:2px solid #ffa4ab}
+#problem:not(:empty),#outcome:not(:empty){margin-top:13px}
+#problem{color:#ffb9bc}
+#outcome{color:#ffe8bd}
+#note button:disabled{background:#42394e;color:#e1d6e3;cursor:not-allowed;box-shadow:none;transform:none}
+#submitNote{margin-top:18px;width:100%;font-size:17px}
+#note :focus-visible{outline:3px solid #ffdf87;outline-offset:4px}
+#note :is(input,textarea,button){scroll-margin:20px}
+@media(max-width:540px){#note{margin-top:36px}#noteHeading{font-size:29px}}
+@media(forced-colors:active){#note button{border:1px solid ButtonText}}

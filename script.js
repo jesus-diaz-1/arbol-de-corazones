@@ -89,12 +89,14 @@ const byId = id => document.getElementById(id)
 const body = document.body
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const control = byId('motion')
+let phraseTimer
 function pause(value) {
   body.classList.toggle('still', value)
   const label = value ? 'Activar animaciones' : 'Pausar animaciones'
   control.title = label
   control.setAttribute('aria-label',label)
   control.querySelector('path').setAttribute('d', value ? 'M7 5L18 12L7 19Z' : 'M9 6v12m6-12v12')
+  schedulePhrase()
 }
 pause(motion.matches)
 motion.addEventListener('change', () => pause(motion.matches))
@@ -111,17 +113,36 @@ clock()
 setInterval(() => { if (!byId('carta').hidden) clock() },1000)
 
 let phrases = []
-function nextPhrase(){
+function canRotate(){
+  return body.dataset.page === 'carta' && !document.hidden &&
+    !motion.matches && !body.classList.contains('still')
+}
+function schedulePhrase(){
+  clearTimeout(phraseTimer)
+  if (canRotate()) phraseTimer = setTimeout(() => {
+    if (canRotate()) nextPhrase()
+  },6000)
+}
+function nextPhrase(manual=false){
+  const words = byId('words')
   if (!phrases.length) phrases = PHRASES.slice()
-  byId('words').textContent = phrases.splice(Math.floor(Math.random()*phrases.length),1)[0]
+  let index = Math.floor(Math.random()*phrases.length)
+  if (phrases[index] === words.textContent) index = (index+1) % phrases.length
+  words.textContent = phrases.splice(index,1)[0]
+  byId('spokenPhrase').textContent = manual ? words.textContent : ''
+  schedulePhrase()
 }
 nextPhrase()
-byId('phrase').onclick = nextPhrase
+byId('phrase').onclick = () => nextPhrase(true)
+document.addEventListener('visibilitychange',schedulePhrase)
+window.addEventListener('pagehide',() => clearTimeout(phraseTimer))
+window.addEventListener('pageshow',schedulePhrase)
 
 function show(page,focus) {
   byId(body.dataset.page).hidden = true
   body.dataset.page = page
   byId(page).hidden = false
+  schedulePhrase()
   byId('back').hidden = page === 'inicio'
   byId('where').textContent = page === 'carta' ? 'Inicio' : 'Carta'
   body.classList.toggle('flower',page !== 'inicio')

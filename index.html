@@ -8,9 +8,9 @@
   <title>Árbol de corazones · Para Fernanda</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="nota.css">
-  <script defer src="nota.js"></script>
+  <script defer src="nota.js?v=2"></script>
   <script defer src="noche.js"></script>
-  <script defer src="script.js"></script>
+  <script defer src="script.js?v=2"></script>
 </head>
 <body data-page="inicio">
   <div class="scene" aria-hidden="true">
@@ -67,7 +67,8 @@
       <p class="signature">Un detalle único hecho por <i>Emmanuel</i></p>
       <div class="clock"><span class="tiny">Tiempo juntos</span><div id="timer" role="timer"></div></div>
       <button class="action" id="music"><span aria-hidden="true">♫</span> Ruleta de canciones <span aria-hidden="true">→</span></button>
-      <button id="phrase" aria-label="Otra frase del árbol"><span aria-hidden="true">♡</span> <span id="words" aria-live="polite"></span></button>
+      <button id="phrase" aria-label="Otra frase del árbol" aria-describedby="words"><span aria-hidden="true">♡</span> <span id="words"></span></button>
+      <span class="sr" id="spokenPhrase" role="status" aria-atomic="true"></span>
       <form id="note" aria-labelledby="noteHeading" autocomplete="off" novalidate>
         <div class="seal" aria-hidden="true">
           <svg viewBox="0 0 52 38" width="46" height="34" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -76,17 +77,15 @@
             <path fill="#ffadab" stroke="#32172f" d="M26 29C6 14 23 10 26 17C29 10 46 14 26 29Z"/>
           </svg>
         </div>
-        <h3 id="noteHeading">Una notita para Emmanuel</h3>
-        <p id="notice">Puedes escribir sin dar tu nombre. Tu nota se guarda en el buzón privado de Emmanuel y se envía completa por correo si hay cupo. Se borra del buzón a los 30 días. Ese plazo no se aplica a Gmail ni a las copias de recuperación.</p>
+        <h3 id="noteHeading">Déjame una notita</h3>
+        <p id="notice">Escribe lo que quieras que lea. Queda entre tú y yo.</p>
         <div class="noteLine">
-          <label for="draft">Tu nota</label>
-          <span id="amount" aria-hidden="true">0 / 800</span>
+          <label for="draft">Tu notita</label>
         </div>
-        <span id="limit" class="sr">Máximo de 800 caracteres.</span>
-        <textarea id="draft" rows="4" required aria-describedby="notice limit problem" spellcheck="false" autocorrect="off" autocomplete="off"></textarea>
+        <textarea id="draft" rows="4" required aria-describedby="notice problem" spellcheck="false" autocorrect="off" autocomplete="off"></textarea>
         <p id="problem" role="alert"></p>
         <input type="text" name="website" tabindex="-1" aria-hidden="true" autocomplete="off" hidden>
-        <button type="submit" class="action" id="submitNote" disabled>Enviar <span aria-hidden="true">→</span></button>
+        <button type="submit" class="action" id="submitNote" disabled>Enviar notita <span aria-hidden="true">→</span></button>
         <p id="outcome" role="status" aria-atomic="true"></p>
       </form>
     </section>

@@ -1,16 +1,11 @@
 // ============= CONFIG =============
-// Fecha de inicio: 8 Nov 2025 a las 19:00 (7pm)
-const START_DATE = new Date(2025, 10, 8, 19, 0, 0); // mes 10 = noviembre
+// Fecha de inicio: 16 Nov 2025 a las 19:00 (7pm)
+const START_DATE = new Date(2025, 10, 16, 19, 0, 0); // mes 10 = noviembre
 
 // Mensaje final (después del árbol)
 const MESSAGE_TEXT = "Si pudiera elegir un lugar seguro, sería a tu lado. Cada día contigo se siente como un regalo que no sabía que necesitaba. Amorcito, gracias por llegar a mi vida y hacerla más bonita sin siquiera intentarlo. Este detalle es solo una forma de mostrarte cuánto te pienso. ❤️";
 
-const TYPE_SPEED = 55; // ms por carácter
-
-// =====================================================
-// ★★★ NUEVO: 50 FRASES + SHUFFLE SIN REPETIR ★★★
-// =====================================================
-let PHRASES = [
+const PHRASES = [
   // 30 originales
   "A tu lado todo se siente más bonito.",
   "Eres mi lugar favorito, sin duda alguna.",
@@ -66,354 +61,181 @@ let PHRASES = [
   "Eres mi sueño más despierto."
 ];
 
-// ============= elementos DOM =============
-const startScreen = document.getElementById('startScreen');
-const clickHeart = document.getElementById('clickHeart');
-const main = document.getElementById('main');
-const svg = document.getElementById('treeSVG');
-const messageEl = document.getElementById('message');
-const messageWrap = document.getElementById('messageWrap');
-const timerEl = document.getElementById('timer'); 
-const music = document.getElementById('bgMusic');
-
-let treeBuilt = false;
-let fallingInterval = null;
-
-// =====================================================
-// ★★★ NUEVO: FRASES SHUFFLED + TYPEWRITER + FADE-IN ★★★
-// =====================================================
-let phraseIndex = 0;
-let shuffled = [];
-
-// Mezclar (Fisher–Yates)
-function shuffleArray(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+// Cada registro contiene el título, los créditos, el ID de pista y la lista (0 o 1).
+const tracks = [
+  ["Young And Beautiful","Lana Del Rey","2nMeu6UenVvwUktBCpLMK9",1],
+  ["Video Games","Lana Del Rey","7mc6gNNKbrCrYGDoVKaVna",1],
+  ["Love","Lana Del Rey","2Kerz9H9IejzeIpjhDJoYG",0],
+  ["Love song","Lana Del Rey","5tyMJlMqaggzvuX7TtlrTe",0],
+  ["Die For You","The Weeknd","2Ch7LmS7r2Gy2kc64wv3Bz",0],
+  ["I Feel It Coming","The Weeknd, Daft Punk","3dhjNA0jGA8vHBQ1VdD6vV",0],
+  ["Earned It (Fifty Shades Of Grey)","The Weeknd","4frLb7nWtsz2ymBE6k2GRP",0],
+  ["Out of Time","The Weeknd","2SLwbpExuoBDZBpjfefCtV",1],
+  ["Ojitos Lindos","Bad Bunny, Bomba Estéreo","3k3NWokhRRkEPhCzPmV8TW",0],
+  ["Moscow Mule","Bad Bunny","6Xom58OOXk2SoU711L2IXO",0],
+  ["Otro Atardecer","Bad Bunny, The Marías","0E0DRHf5PfMeor0ZCwB3oT",1],
+  ["Enséñame a Bailar","Bad Bunny","2NMjggapJcXXM7WccGEBUO",0],
+  ["BIRDS OF A FEATHER","Billie Eilish","6dOtVTDdiauQNBQEDOtlAB",0],
+  ["ocean eyes","Billie Eilish","2uIX8YMNjGMD7441kqyyNU",1],
+  ["Billie Bossa Nova","Billie Eilish","2KnuaZYoGzDoHiBTNYOTXG",0],
+  ["Halley's Comet","Billie Eilish","5XsAal7ZcWg1I5T4NcRjkv",1],
+  ["Sweater Weather","The Neighbourhood","00xYOITpx6SEi1ntfdlA39",0],
+  ["Softcore","The Neighbourhood","2K7xn816oNHJZ0aVqdQsha",1],
+  ["You Get Me So High","The Neighbourhood","7zwn1eykZtZ5LODrf7c0tS",1],
+  ["Stuck with Me","The Neighbourhood","6eMeqiSoQYtM8u3vvfth21",1]
+]
+const lists = [0,1].map(tone => tracks.filter(track => track[3] === tone))
+const byId = id => document.getElementById(id)
+const body = document.body
+const motion = matchMedia('(prefers-reduced-motion: reduce)')
+const control = byId('motion')
+function pause(value) {
+  body.classList.toggle('still', value)
+  const label = value ? 'Activar animaciones' : 'Pausar animaciones'
+  control.title = label
+  control.setAttribute('aria-label',label)
+  control.querySelector('path').setAttribute('d', value ? 'M7 5L18 12L7 19Z' : 'M9 6v12m6-12v12')
 }
+pause(motion.matches)
+motion.addEventListener('change', () => pause(motion.matches))
+control.onclick = () => pause(!body.classList.contains('still'))
+byId('message').textContent = MESSAGE_TEXT
 
-function typeWriterPhrase(text, el, speed = 35) {
-  return new Promise(resolve => {
-    el.textContent = "";
-    let i = 0;
-    const interval = setInterval(() => {
-      if (i >= text.length) {
-        clearInterval(interval);
-        resolve();
-        return;
+function clock() {
+  const seconds = Math.max(0, Math.floor((Date.now() - START_DATE) / 1000))
+  const time = [3600,60,1].map(n => String(Math.floor(seconds/n) % (n===3600?24:60)).padStart(2,'0'))
+  const days = Math.floor(seconds / 86400)
+  byId('timer').textContent = days + (days===1?' día · ':' días · ') + time.join(':')
+}
+clock()
+setInterval(() => { if (!byId('carta').hidden) clock() },1000)
+
+let phrases = []
+function nextPhrase(){
+  if (!phrases.length) phrases = PHRASES.slice()
+  byId('words').textContent = phrases.splice(Math.floor(Math.random()*phrases.length),1)[0]
+}
+nextPhrase()
+byId('phrase').onclick = nextPhrase
+
+function show(page,focus) {
+  byId(body.dataset.page).hidden = true
+  body.dataset.page = page
+  byId(page).hidden = false
+  byId('back').hidden = page === 'inicio'
+  byId('where').textContent = page === 'carta' ? 'Inicio' : 'Carta'
+  body.classList.toggle('flower',page !== 'inicio')
+  window.scrollTo(0,0)
+  byId(focus).focus({preventScroll:true})
+}
+byId('open').onclick = () => {
+  clock()
+  show('carta','saludo')
+}
+byId('music').onclick = () => show('ruleta','title')
+function goBack(){
+  closePlayer()
+  if(body.dataset.page === 'ruleta'){
+    show('carta','music')
+    byId('music').scrollIntoView({block:'nearest'})
+  } else if(body.dataset.page === 'carta') show('inicio','open')
+}
+byId('back').onclick = goBack
+document.addEventListener('keydown', event => { if(event.key === 'Escape') goBack() })
+
+// Solo se guardan identificadores públicos. Si el navegador impide escribir,
+// la sesión continúa con una copia en memoria.
+const historyByList = [[],[]]
+let storage = true
+function read(tone){
+  if(storage){
+    try {
+      const value = JSON.parse(localStorage.getItem('arbol.v1.'+tone) || '[]')
+      if(Array.isArray(value)){
+        historyByList[tone] = [...new Set(value.filter(id => lists[tone].some(t => t[2] === id)))]
       }
-      el.textContent += text[i];
-      i++;
-    }, speed);
-  });
-}
-
-// Loop de frases cada 5 segundos sin repetir
-async function startPhraseLoop() {
-  shuffled = shuffleArray(PHRASES);
-  phraseIndex = 0;
-
-  async function changePhrase() {
-    if (phraseIndex >= shuffled.length) {
-      shuffled = shuffleArray(PHRASES);
-      phraseIndex = 0;
-    }
-
-    timerEl.style.opacity = 0;
-
-    setTimeout(async () => {
-      const phrase = shuffled[phraseIndex];
-      phraseIndex++;
-
-      timerEl.textContent = "";
-      await typeWriterPhrase(phrase, timerEl, 35);
-
-      timerEl.style.opacity = 1;
-    }, 350);
+    } catch { storage = false }
   }
-
-  changePhrase();
-  setInterval(changePhrase, 5000);
+  return historyByList[tone]
 }
-
-// util SVG
-function createSVG(tag, attrs) {
-  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const k in attrs) el.setAttribute(k, attrs[k]);
-  return el;
-}
-
-// path corazón
-function heartPathD(size = 10) {
-  const s = size / 12;
-  return `M 0 ${-6 * s} C ${6 * s} ${-12 * s}, ${18 * s} ${-4 * s}, 0 ${8 * s} C ${-18 * s} ${-4 * s}, ${-6 * s} ${-12 * s}, 0 ${-6 * s} Z`;
-}
-
-// *** TODO EL ÁRBOL (idéntico) ***
-function buildTreeAnimation() {
-  svg.style.opacity = 1;
-  while (svg.firstChild) svg.removeChild(svg.firstChild);
-
-  const W = 420, H = 420;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-
-  // ==== 1. Tronco y ramas ====
-  const trunk = createSVG('path', {
-    d: `M ${W / 2} ${H} L ${W / 2} ${H - 120}`,
-    stroke: '#8B4513',
-    'stroke-width': 24,
-    'stroke-linecap': 'round',
-    fill: 'none'
-  });
-  svg.appendChild(trunk);
-
-  const branchPaths = [
-    `M ${W / 2} ${H - 100} C ${W / 2 - 40} ${H - 120} ${W / 2 - 80} ${H - 150} ${W / 2 - 100} ${H - 180}`,
-    `M ${W / 2 - 100} ${H - 180} C ${W / 2 - 120} ${H - 200} ${W / 2 - 140} ${H - 230} ${W / 2 - 130} ${H - 260}`,
-    `M ${W / 2 - 100} ${H - 180} C ${W / 2 - 80} ${H - 200} ${W / 2 - 60} ${H - 230} ${W / 2 - 50} ${H - 260}`,
-    `M ${W / 2} ${H - 100} C ${W / 2 + 40} ${H - 120} ${W / 2 + 80} ${H - 150} ${W / 2 + 100} ${H - 180}`,
-    `M ${W / 2 + 100} ${H - 180} C ${W / 2 + 120} ${H - 200} ${W / 2 + 140} ${H - 230} ${W / 2 + 130} ${H - 260}`,
-    `M ${W / 2 + 100} ${H - 180} C ${W / 2 + 80} ${H - 200} ${W / 2 + 60} ${H - 230} ${W / 2 + 50} ${H - 260}`,
-    `M ${W / 2} ${H - 80} L ${W / 2} ${H - 200}`,
-    `M ${W / 2} ${H - 140} C ${W / 2 - 30} ${H - 160} ${W / 2 - 50} ${H - 190} ${W / 2 - 40} ${H - 220}`,
-    `M ${W / 2} ${H - 140} C ${W / 2 + 30} ${H - 160} ${W / 2 + 50} ${H - 190} ${W / 2 + 40} ${H - 220}`,
-    `M ${W / 2} ${H - 170} C ${W / 2 - 20} ${H - 190} ${W / 2 - 30} ${H - 220} ${W / 2 - 10} ${H - 240}`,
-    `M ${W / 2} ${H - 170} C ${W / 2 + 20} ${H - 190} ${W / 2 + 30} ${H - 220} ${W / 2 + 10} ${H - 240}`,
-    `M ${W / 2 - 60} ${H - 160} C ${W / 2 - 70} ${H - 180} ${W / 2 - 90} ${H - 200} ${W / 2 - 85} ${H - 230}`,
-    `M ${W / 2 + 60} ${H - 160} C ${W / 2 + 70} ${H - 180} ${W / 2 + 90} ${H - 200} ${W / 2 + 85} ${H - 230}`,
-    `M ${W / 2 - 30} ${H - 200} C ${W / 2 - 40} ${H - 220} ${W / 2 - 60} ${H - 240} ${W / 2 - 50} ${H - 270}`,
-    `M ${W / 2 + 30} ${H - 200} C ${W / 2 + 40} ${H - 220} ${W / 2 + 60} ${H - 240} ${W / 2 + 50} ${H - 270}`
-  ];
-
-  const branches = branchPaths.map(d => {
-    const p = createSVG('path', {
-      d: d,
-      stroke: '#A0522D',
-      'stroke-width': 6,
-      'stroke-linecap': 'round',
-      fill: 'none',
-      opacity: 0
-    });
-    svg.appendChild(p);
-    return p;
-  });
-
-  function animatePathDraw(el, duration = 700, delay = 0) {
-    const len = el.getTotalLength();
-    el.style.strokeDasharray = len;
-    el.style.strokeDashoffset = len;
-    el.getBoundingClientRect();
-    el.style.transition = `stroke-dashoffset ${duration}ms linear ${delay}ms, opacity 200ms linear ${delay}ms`;
-    el.style.strokeDashoffset = '0';
-    el.style.opacity = 1;
+function draw(tone) {
+  const list = lists[tone]
+  const seen = read(tone)
+  const last = seen.at(-1)
+  if(seen.length === list.length) seen.length = 0
+  const pool = list.filter(t => !seen.includes(t[2]) && t[2] !== last)
+  const track = pool[Math.floor(Math.random()*pool.length)]
+  seen.push(track[2])
+  if(storage){
+    try { localStorage.setItem('arbol.v1.'+tone,JSON.stringify(seen)) }
+    catch { storage = false }
   }
-
-  setTimeout(() => animatePathDraw(trunk, 800, 0), 150);
-
-  branches.forEach((b, i) => {
-    setTimeout(() => animatePathDraw(b, 600, 0), 800 + i * 80);
-  });
-
-  // ==== 2. CORAZONES ====
-  setTimeout(() => {
-    const hearts = [];
-    const centerX = W / 2;
-
-    const crownCenterY = H - 250;
-    const crownWidth = 180;
-    const crownHeight = 160;
-
-    for (let i = 0; i < 1200; i++) {
-      let x, y;
-      let inCrown = false;
-      let attempts = 0;
-
-      do {
-        const angle = Math.random() * Math.PI * 2;
-        const radiusX = Math.random() * crownWidth;
-        const radiusY = Math.random() * crownHeight;
-
-        x = centerX + Math.cos(angle) * radiusX;
-        y = crownCenterY + Math.sin(angle) * radiusY;
-
-        const distX = Math.abs(x - centerX);
-        const distY = Math.abs(y - crownCenterY);
-
-        inCrown = (Math.pow(distX / crownWidth, 2) + Math.pow(distY / crownHeight, 2)) <= 1;
-
-        if (y > H - 120) inCrown = false;
-        if (distX < 20 && y > H - 150) inCrown = false;
-
-        attempts++;
-        if (attempts > 30) {
-          const t = Math.random() * Math.PI * 2;
-          const r = Math.random() * 0.8;
-          x = centerX + Math.cos(t) * crownWidth * r;
-          y = crownCenterY + Math.sin(t) * crownHeight * r;
-          inCrown = true;
-        }
-      } while (!inCrown && attempts < 50);
-
-      const size = 5 + Math.random() * 9;
-
-      const hue = 330 + Math.random() * 30;
-      const sat = 70 + Math.random() * 25;
-      const light = 45 + Math.random() * 35;
-      const fill = `hsl(${hue}, ${sat}%, ${light}%)`;
-
-      const rotation = (Math.random() * 50 - 25);
-      const scaleStart = 0.03 + Math.random() * 0.04;
-
-      const h = createSVG('path', {
-        d: heartPathD(size),
-        fill: fill,
-        transform: `translate(${x}, ${y}) rotate(${rotation}) scale(${scaleStart})`,
-        opacity: 0,
-        'stroke': `hsl(${hue}, ${sat}%, ${light - 15}%)`,
-        'stroke-width': '0.4'
-      });
-
-      svg.appendChild(h);
-
-      hearts.push({
-        el: h,
-        x: x,
-        y: y,
-        finalScale: 0.5 + Math.random() * 0.7,
-        delay: Math.random() * 1200
-      });
-    }
-
-    hearts.forEach((heart) => {
-      setTimeout(() => {
-        heart.el.style.transition = `transform 800ms cubic-bezier(.2,.9,.2,1.2), opacity 600ms ease`;
-        heart.el.style.opacity = 0.85 + Math.random() * 0.15;
-
-        const rot = heart.el.getAttribute('transform').match(/rotate\(([^)]+)\)/)[1];
-
-        heart.el.setAttribute('transform',
-          `translate(${heart.x}, ${heart.y}) rotate(${rot}) scale(${heart.finalScale})`
-        );
-      }, 2000 + heart.delay);
-    });
-
-    startFallingFromTree(svg, W, H);
-  }, 800 + (branches.length * 80) + 500);
+  return track
 }
 
-// *** Corazones cayendo ***
-function startFallingFromTree(svgEl, W, H) {
-  if (window._fallingStarted) return;
-  window._fallingStarted = true;
-
-  const rect = svgEl.getBoundingClientRect();
-  const cx = rect.left + W / 2;
-  const cy = rect.top + H - 200;
-
-  fallingInterval = setInterval(() => {
-    const heartCount = 3 + Math.floor(Math.random() * 3);
-    for (let i = 0; i < heartCount; i++) {
-      const offsetX = (Math.random() * 180) - 90;
-      const x = cx + offsetX;
-      const y = cy + (Math.random() * 30 - 15);
-      spawnFallingHeartAt(x, y, 8 + Math.random() * 10);
-    }
-  }, 250);
+let tone = 0, rotation = 0, current = null
+const spin = byId('spin')
+const load = byId('load')
+const embed = byId('embed')
+function closePlayer() {
+  embed.replaceChildren()
+  load.setAttribute('aria-expanded','false')
+  load.textContent = 'Cargar reproductor de Spotify'
 }
-
-function spawnFallingHeartAt(pageX, pageY, size = 16) {
-  const el = document.createElement('div');
-  el.className = 'falling-heart';
-  el.innerHTML = '❤️';
-  el.style.left = (pageX + (Math.random() * 20 - 10)) + 'px';
-  el.style.top = (pageY + (Math.random() * 10 - 5)) + 'px';
-  el.style.fontSize = size + 'px';
-  el.style.opacity = '0.9';
-  el.style.color = `hsl(${330 + Math.random() * 30}, 85%, 65%)`;
-  el.style.textShadow = '0 2px 8px rgba(255, 100, 150, 0.6)';
-  el.style.transition = `transform ${2 + Math.random() * 1.5}s ease-out, opacity ${2 + Math.random() * 1.5}s ease-out`;
-  el.style.zIndex = '9999';
-  el.style.position = 'fixed';
-  document.body.appendChild(el);
-
-  requestAnimationFrame(() => {
-    const dx = (Math.random() * 100 - 50);
-    const dy = window.innerHeight + 40;
-    const rotation = (Math.random() * 360) - 180;
-    el.style.transform = `translate(${dx}px, ${dy}px) rotate(${rotation}deg)`;
-    el.style.opacity = '0';
-  });
-
-  setTimeout(() => el.remove(), 3500);
+function render(track) {
+  closePlayer()
+  current = track
+  const total = lists[tone].length
+  byId('result').hidden = !track
+  const index = lists[tone].indexOf(track)
+  const step = 360 / total
+  const target = index < 0 ? 0 : (360 - step * index) % 360
+  rotation += (target - rotation % 360 + 360) % 360
+  byId('vinyl').style.transform = 'rotate('+rotation+'deg)'
+  const seen = historyByList[tone]
+  const marks = lists[tone].map((entry,i) => {
+    const mark = document.createElement('b')
+    mark.textContent = String(i+1).padStart(2,'0')
+    mark.style.setProperty('--angle',i*step+'deg')
+    mark.className = i===index ? 'picked' : seen.includes(entry[2]) ? 'used' : ''
+    return mark
+  })
+  byId('marks').replaceChildren(...marks)
+  byId('count').textContent = track
+    ? 'Pista '+marks[index].textContent+' · '+seen.length+' de '+total
+    : total+' canciones'
+  byId('song').textContent = track ? track[0] : '¿Qué canción saldrá?'
+  byId('artist').textContent = track ? track[1] : ''
+  spin.textContent = track ? 'Volver a girar' : 'Girar la ruleta'
+  if(track) byId('link').href = 'https://open.spotify.com/track/'+track[2]
 }
-
-// Mostrar mensaje principal
-function finalizeAndShowMessage() {
-  messageWrap.style.transform = 'translateX(40px)';
-  typeWriter(MESSAGE_TEXT, messageEl, TYPE_SPEED);
+function restore(){
+  const id = read(tone).at(-1)
+  render(lists[tone].find(t => t[2] === id))
 }
-
-// Máquina de escribir
-function typeWriter(text, el, speed = 50) {
-  el.textContent = '';
-  const caret = document.createElement('span');
-  caret.className = 'caret';
-  el.appendChild(caret);
-  let i = 0;
-
-  const interval = setInterval(() => {
-    if (i >= text.length) {
-      clearInterval(interval);
-      caret.remove();
-      return;
-    }
-
-    const ch = text[i];
-    if (ch === '\n') {
-      el.insertBefore(document.createElement('br'), caret);
-    } else {
-      el.insertBefore(document.createTextNode(ch), caret);
-    }
-    i++;
-  }, speed);
+document.querySelectorAll('input[name=tone]').forEach(input => {
+  input.checked = input.value === '0'
+  input.onchange = () => {
+    tone = Number(input.value)
+    restore()
+  }
+})
+restore()
+spin.onclick = () => {
+  const chosen = draw(tone)
+  rotation += 720
+  render(chosen)
+  spin.scrollIntoView({block:'nearest'})
 }
-
-// STARTER
-clickHeart.addEventListener('click', async () => {
-  if (treeBuilt) return;
-  treeBuilt = true;
-
-  try { await music.play(); } catch (e) {}
-
-  clickHeart.animate([
-    { transform: 'scale(1)', opacity: 1 },
-    { transform: 'scale(0.6)', opacity: 0 }
-  ], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'forwards' });
-
-  setTimeout(() => {
-    startScreen.style.display = 'none';
-    main.classList.remove('hidden');
-    buildTreeAnimation();
-
-    setTimeout(() => finalizeAndShowMessage(), 3800);
-
-    startPhraseLoop(); // <<<<<< NUEVO
-
-    setInterval(() => {
-      const heartCount = 1 + Math.floor(Math.random() * 2);
-      for (let i = 0; i < heartCount; i++) {
-        const x = Math.random() * window.innerWidth;
-        spawnFallingHeartAt(x, -20, 6 + Math.random() * 8);
-      }
-    }, 500);
-  }, 450);
-});
-
-window.addEventListener('resize', () => {});
-
-document.addEventListener('DOMContentLoaded', () => {
-  svg.style.opacity = 0;
-});
+load.onclick = () => {
+  if(embed.childElementCount) return closePlayer()
+  const frame = document.createElement('iframe')
+  frame.title = 'Spotify · '+current[0]+' · '+current[1]
+  frame.referrerPolicy = 'no-referrer'
+  frame.allow = "encrypted-media; fullscreen; picture-in-picture; autoplay 'none'"
+  frame.src = 'https://open.spotify.com/embed/track/'+current[2]
+  embed.append(frame)
+  load.setAttribute('aria-expanded','true')
+  load.textContent = 'Cerrar reproductor'
+  byId('result').scrollIntoView({block:'nearest'})
+}

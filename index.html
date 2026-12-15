@@ -1,43 +1,97 @@
-<!DOCTYPE html>
-<html lang="es">
+<!doctype html>
+<html lang="es-MX">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title> Te Amo ❤️ </title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#100f2b">
+  <title>Árbol de corazones · Para Fernanda</title>
   <link rel="stylesheet" href="style.css">
+  <script defer src="noche.js"></script>
+  <script defer src="script.js"></script>
 </head>
-<body>
-  <!-- audio: pon tu musica.mp3 en la misma carpeta -->
-  <audio id="bgMusic" src="musica.mp3" preload="auto"></audio>
-
-  <!-- pantalla inicial -->
-  <div id="startScreen" class="centered">
-    <div id="clickHeart" title="Click here">
-      <div class="heartBig">❤️</div>
-      <div class="clickLabel">Click here</div>
-    </div>
+<body data-page="inicio">
+  <div class="scene" aria-hidden="true">
+    <svg id="lake" viewBox="0 0 1440 900" preserveAspectRatio="none"></svg>
+    <svg id="moon" viewBox="-40 -40 80 80">
+      <circle r="128" fill="url(#warm)" opacity=".45"/>
+      <path d="M-8 -36A37 37 0 1 0 37 7A33 33 0 0 1 -8 -36" fill="#fff1c0"/>
+    </svg>
+    <svg id="tree" preserveAspectRatio="xMidYMax meet" viewBox="0 0 800 780"></svg>
+    <svg id="bank" viewBox="0 0 1440 900" preserveAspectRatio="none"></svg>
   </div>
-
-  <!-- contenido principal -->
-  <div id="main" class="hidden">
-    <div class="panel">
-      <div class="visual">
-        <svg id="treeSVG" viewBox="0 0 420 420" preserveAspectRatio="xMidYMid meet"></svg>
-      </div>
-
-      <div class="info">
-        <h1>Para Fernanda</h1>
-        <p class="subtitle">Un detalle único hecho por Emmanuel</p>
-
-        <div id="messageWrap">
-          <div id="message"></div>
+  <div class="veil"></div>
+  <nav aria-label="Controles de la noche">
+    <button hidden id="back"><span aria-hidden="true">←</span> <span id="where">Inicio</span></button>
+    <button id="motion" aria-label="Pausar animaciones" title="Pausar animaciones">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12m6-12v12"/></svg>
+    </button>
+  </nav>
+  <main>
+    <section id="inicio" aria-labelledby="recipient">
+      <div class="eyebrow">Árbol de corazones</div>
+      <h1 id="recipient"><span>Para</span> Fernanda</h1>
+      <button id="open" aria-label="Toca el corazón para abrir la carta">
+        <svg viewBox="-112 -86 224 172" aria-hidden="true">
+          <defs>
+            <radialGradient id="ruby" cx=".32" cy=".2" r=".84">
+              <stop stop-color="#ffa491"/><stop offset=".32" stop-color="#ff5561"/><stop offset=".72" stop-color="#e7224c"/><stop offset="1" stop-color="#930f3c"/>
+            </radialGradient>
+            <linearGradient id="rim" x2=".5" y2="1">
+              <stop stop-color="#fff5c8"/><stop offset=".5" stop-color="#ffad8b"/><stop offset="1" stop-color="#ff5870"/>
+            </linearGradient>
+            <path id="gem" d="M0 48C-10 38 -54 13 -54 -17C-54 -47 -20 -57 0 -31C21 -57 54 -47 54 -17C54 12 16 35 0 48Z"/>
+            <path id="shine" d="M0 -9Q1 -1 6 0Q1 1 0 9Q-1 1 -6 0Q-1 -1 0 -9" fill="#ffdea2"/>
+          </defs>
+          <g stroke="#ffce92" fill="none">
+            <circle r="72" stroke-dasharray="1 6" opacity=".85"/>
+            <ellipse rx="96" ry="49" transform="rotate(-23)" opacity=".55" stroke-width=".7"/>
+          </g>
+          <use href="#shine" x="-84" y="28"/><use href="#shine" x="65" y="-41"/>
+          <use href="#shine" x="-51" y="-53"/><use href="#shine" x="59" y="43"/>
+          <g class="pulse">
+            <use href="#gem" fill="url(#ruby)" stroke="url(#rim)" stroke-width="2"/>
+            <path d="M-46 -17 Q-41 -41 -19 -36 Q-36 -33 -46 -17" fill="#fff0d9"/>
+            <path d="M43 -29 Q62 -6 3 40 Q48 -3 43 -29" fill="#ff8272"/>
+          </g>
+        </svg>
+        <span>Toca el corazón</span>
+      </button>
+      <noscript>Activa JavaScript para abrir la carta y la ruleta.</noscript>
+    </section>
+    <section id="carta" hidden aria-labelledby="saludo">
+      <h2 id="saludo" tabindex="-1">Para Fernanda</h2>
+      <p id="message"></p>
+      <p class="signature">Un detalle único hecho por <i>Emmanuel</i></p>
+      <div class="clock"><span class="tiny">Tiempo juntos</span><div id="timer" role="timer"></div></div>
+      <button class="action" id="music"><span aria-hidden="true">♫</span> Ruleta de canciones <span aria-hidden="true">→</span></button>
+      <button id="phrase" aria-label="Otra frase del árbol"><span aria-hidden="true">♡</span> <span id="words" aria-live="polite"></span></button>
+    </section>
+    <section id="ruleta" hidden aria-labelledby="title">
+      <h2 id="title" tabindex="-1">Ruleta de canciones</h2>
+      <fieldset>
+        <legend class="sr">Elige una lista</legend>
+        <label><input type="radio" name="tone" value="0" checked>Para dedicarte</label>
+        <label><input type="radio" name="tone" value="1">Para escucharte pensando en ti</label>
+      </fieldset>
+      <div id="player">
+        <div id="dial" aria-hidden="true"><div id="vinyl"><div>♥</div><span id="marks"></span></div></div>
+        <div class="choice">
+          <div role="status" aria-atomic="true">
+            <span id="count" class="tiny"></span>
+            <h3 id="song">¿Qué canción saldrá?</h3>
+            <p id="artist"></p>
+          </div>
+          <button class="action" id="spin">Girar la ruleta</button>
+          <div id="result" hidden>
+            <button id="load" aria-expanded="false" aria-controls="embed">Cargar reproductor de Spotify</button>
+            <div id="embed"></div>
+            <a id="link" target="_blank" rel="noopener noreferrer">Abrir en Spotify <span aria-hidden="true">↗</span></a>
+            <small>Si no carga o solo suena un fragmento, usa el enlace directo.</small>
+          </div>
         </div>
-
-        <div id="timer" class="timer">— días —:—:—:—</div>
       </div>
-    </div>
-  </div>
-
-  <script src="script.js"></script>
+    </section>
+  </main>
 </body>
 </html>
